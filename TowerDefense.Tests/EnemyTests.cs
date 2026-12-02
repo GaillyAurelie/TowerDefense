@@ -1,0 +1,100 @@
+using TowerDefense.Core;
+
+namespace TowerDefense.Tests;
+
+public class EnemyTests
+{
+    private class TestEnemy : Enemy
+    {
+        public TestEnemy(IReadOnlyList<Position> path)
+            : base(path, health: 100, speed: 2.0, reward: 10)
+        {
+        }
+    }
+
+    private static List<Position> StraightPath()
+    {
+        return new List<Position> { new Position(0, 0), new Position(4, 0) };
+    }
+
+    private static List<Position> CornerPath()
+    {
+        return new List<Position>
+        {
+            new Position(0, 0), new Position(2, 0), new Position(2, 2)
+        };
+    }
+
+    [Fact]
+    public void Enemy_StartsOnFirstWaypoint()
+    {
+        TestEnemy e = new TestEnemy(StraightPath());
+        Assert.Equal(0, e.X);
+        Assert.Equal(0, e.Y);
+        Assert.False(e.ReachedEnd);
+    }
+
+    [Fact]
+    public void Update_MovesAlongTheSegment()
+    {
+        TestEnemy e = new TestEnemy(StraightPath());
+        e.Update(1.0);
+        Assert.Equal(2.0, e.X, 3);
+        Assert.Equal(0.0, e.Y, 3);
+    }
+
+    [Fact]
+    public void Update_ReachesTheEnd()
+    {
+        TestEnemy e = new TestEnemy(StraightPath());
+        e.Update(10.0);
+        Assert.True(e.ReachedEnd);
+        Assert.Equal(4.0, e.X, 3);
+    }
+
+    [Fact]
+    public void Update_AfterReachingEnd_DoesNotMove()
+    {
+        TestEnemy e = new TestEnemy(StraightPath());
+        e.Update(10.0);
+        e.Update(10.0);
+        Assert.Equal(4.0, e.X, 3);
+    }
+
+    [Fact]
+    public void Update_TakesACornerInOneStep()
+    {
+        TestEnemy e = new TestEnemy(CornerPath());
+        e.Update(1.5);
+        Assert.Equal(2.0, e.X, 3);
+        Assert.Equal(1.0, e.Y, 3);
+        Assert.False(e.ReachedEnd);
+    }
+
+    [Fact]
+    public void TakeDamage_ReducesHealth()
+    {
+        TestEnemy e = new TestEnemy(StraightPath());
+        e.TakeDamage(30);
+        Assert.Equal(70, e.Health);
+        Assert.False(e.IsDead);
+    }
+
+    [Fact]
+    public void TakeDamage_NeverGoesBelowZero()
+    {
+        TestEnemy e = new TestEnemy(StraightPath());
+        e.TakeDamage(500);
+        Assert.Equal(0, e.Health);
+        Assert.True(e.IsDead);
+    }
+
+    [Fact]
+    public void Update_WhenDead_DoesNotMove()
+    {
+        TestEnemy e = new TestEnemy(StraightPath());
+        e.TakeDamage(500);
+        e.Update(1.0);
+        Assert.Equal(0.0, e.X, 3);
+    }
+}
