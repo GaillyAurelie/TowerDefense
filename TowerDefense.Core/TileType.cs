@@ -5,5 +5,6 @@ namespace TowerDefense.Core;
 public enum TileType
 {
     Buildable,
-    Path
+    Path,
+    Blocked
 }

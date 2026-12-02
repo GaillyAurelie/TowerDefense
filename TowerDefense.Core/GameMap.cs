@@ -19,13 +19,22 @@ public class GameMap
         {
             for (int x = 0; x < Width; x++)
             {
-                if (layout[y][x] == 'P')
+                char c = layout[y][x];
+                if (c == 'P')
                 {
                     tiles[x, y] = TileType.Path;
                 }
-                else
+                else if (c == 'B')
                 {
                     tiles[x, y] = TileType.Buildable;
+                }
+                else if (c == 'X')
+                {
+                    tiles[x, y] = TileType.Blocked;
+                }
+                else
+                {
+                    throw new ArgumentException(String.Format("Caractère inconnu '{0}' en ({1}, {2}) ", c, x, y));
                 }
             }
         }

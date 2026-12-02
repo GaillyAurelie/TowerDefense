@@ -8,12 +8,12 @@ public class GameMapTests
     {
         string[] layout =
         {
-            "BBBBBBBBBB",
+            "XXBBXXBXXB",
             "PPPPPPPPPB",
-            "BBBBBBBBPB",
+            "XXBXXXBBPX",
             "BPPPPPPPPB",
-            "BPBBBBBBBB",
-            "BPBBBBBBBB"
+            "XPBBXXXBBX",
+            "BPBXXXXXXX"
         };
         var waypoints = new List<Position>
         {
@@ -33,7 +33,7 @@ public class GameMapTests
     [Fact]
     public void CanBuildAt_OnBuildableTile_ReturnsTrue()
     {
-        Assert.True(CreateMap().CanBuildAt(0, 0));
+        Assert.True(CreateMap().CanBuildAt(2, 0));
     }
 
     [Fact]
@@ -43,10 +43,21 @@ public class GameMapTests
     }
 
     [Fact]
+    public void CanBuildAt_OnBlocked_ReturnsFalse()
+    {
+        Assert.False(CreateMap().CanBuildAt(0, 0));
+    }
+
+    [Fact]
     public void CanBuildAt_OutsideMap_ReturnsFalseWithoutCrashing()
     {
         Assert.False(CreateMap().CanBuildAt(20, 20));
         Assert.False(CreateMap().CanBuildAt(-1, 0));
+    }
+    [Fact]
+    public void Constructor_WithUnknownCharacter_Throws()
+    {
+        Assert.Throws<ArgumentException>(() => new GameMap(new[] { "PZ" }, new List<Position>()));
     }
 
     [Fact]
