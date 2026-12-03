@@ -7,7 +7,7 @@ public class EnemyTests
     private class TestEnemy : Enemy
     {
         public TestEnemy(IReadOnlyList<Position> path)
-            : base(path, health: 100, speed: 2.0, reward: 10)
+            : base(path, health: 100, speed: 2.0, reward: 10, damage: 1)
         {
         }
     }
@@ -96,5 +96,58 @@ public class EnemyTests
         e.TakeDamage(500);
         e.Update(1.0);
         Assert.Equal(0.0, e.X, 3);
+    }
+
+    [Fact]
+    public void Archer_IsFastAndFragile()
+    {
+        Archer a = new Archer(StraightPath());
+        Assert.Equal(50, a.Health);
+        Assert.Equal(3.0, a.Speed, 3);
+        Assert.False(a.IsFlying);
+    }
+
+    [Fact]
+    public void Ogre_IsSlowTankyAndHitHard()
+    {
+        Ogre o = new Ogre(StraightPath());
+        Assert.Equal(300, o.Health);
+        Assert.Equal(5, o.Damage);
+        Assert.False(o.IsFlying);
+    }
+
+    [Fact]
+    public void Dragon_IsFlying()
+    {
+        Dragon d = new Dragon(StraightPath());
+        Assert.True(d.IsFlying);
+    }
+
+    [Fact]
+    public void Dragon_FollowsThePathToo()
+    {
+        Dragon d = new Dragon(StraightPath());
+        d.Update(1.0);
+        Assert.Equal(1.5, d.X, 3);
+        Assert.Equal(0.0, d.Y, 3);
+    }
+
+    [Fact]
+    public void Enemies_CanBeUsePolymorphically()
+    {
+        List<Enemy> enemies = new List<Enemy>
+        {
+            new Archer(StraightPath()),
+            new Ogre(StraightPath()),
+            new Dragon(StraightPath())
+        };
+        foreach (Enemy e in enemies)
+        {
+            e.Update(1.0);
+        }
+
+        Assert.Equal(3.0, enemies[0].X, 3);
+        Assert.Equal(0.8, enemies[1].X, 3);
+        Assert.Equal(1.5, enemies[2].X, 3);
     }
 }
