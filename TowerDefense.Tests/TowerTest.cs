@@ -1,0 +1,89 @@
+using TowerDefense.Core;
+
+namespace TowerDefense.Tests;
+
+public class TowerTests
+{
+    private static List<Position> PathNearTower()
+    {
+        return new List<Position> { new Position(0, 0), new Position(4, 0) };
+    }
+
+    private static List<Position> PathFarFromTower()
+    {
+        return new List<Position> { new Position(10, 0), new Position(14, 0) };
+    }
+
+    [Fact]
+    public void Tower_DamagesEnemyInRange()
+    {
+        ArrowTower tower = new ArrowTower(new Position(1, 0));
+        Ogre ogre = new Ogre(PathNearTower());
+
+        tower.Update(0.1, new List<Enemy> { ogre });
+
+        Assert.Equal(290, ogre.Health);
+    }
+
+    [Fact]
+    public void Tower_IgnoresEnemyOutOfRange()
+    {
+        ArrowTower tower = new ArrowTower(new Position(1, 0));
+        Ogre ogre = new Ogre(PathFarFromTower());
+
+        tower.Update(0.1, new List<Enemy> { ogre });
+
+        Assert.Equal(300, ogre.Health);
+    }
+
+    [Fact]
+    public void Tower_RespectsCooldown()
+    {
+        ArrowTower tower = new ArrowTower(new Position(1, 0));
+        Ogre ogre = new Ogre(PathNearTower());
+        var enemies = new List<Enemy> { ogre };
+
+        tower.Update(0.1, enemies);
+        tower.Update(0.1, enemies);
+        Assert.Equal(290, ogre.Health);
+    }
+
+    [Fact]
+    public void Tower_FiresAgainAfterCooldown()
+    {
+        ArrowTower tower = new ArrowTower(new Position(1, 0));
+        Ogre ogre = new Ogre(PathNearTower());
+        var enemies = new List<Enemy> { ogre };
+
+        tower.Update(0.5, enemies);
+        tower.Update(0.5, enemies);
+
+        Assert.Equal(280, ogre.Health);
+    }
+
+    [Fact]
+    public void Tower_SkipsFarEnemyAndHitsNearOne()
+    {
+        ArrowTower tower = new ArrowTower(new Position(1, 0));
+        Ogre far = new Ogre(PathFarFromTower());
+        Ogre near = new Ogre(PathNearTower());
+
+        tower.Update(0.1, new List<Enemy> { far, near });
+
+        Assert.Equal(300, far.Health);
+        Assert.Equal(290, near.Health);
+    }
+
+    [Fact]
+    public void Tower_DoesNotTargetDeadEnemy()
+    {
+        ArrowTower tower = new ArrowTower(new Position(1, 0));
+        Ogre dead = new Ogre(PathNearTower());
+        Ogre alive = new Ogre(PathNearTower());
+        dead.TakeDamage(1000);
+
+        tower.Update(0.1, new List<Enemy> { dead, alive });
+
+        Assert.Equal(290, alive.Health);
+    }
+}

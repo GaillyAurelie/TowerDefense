@@ -1,0 +1,75 @@
+namespace TowerDefense.Core;
+
+public abstract class Tower
+{
+    private readonly int baseDamage;
+    private readonly double baseRange;
+    private readonly double cooldown;
+    private double timeSinceLastShot;
+
+    public Position Position { get; }
+    public int Level { get; private set; }
+    public int Buildcost { get; }
+
+    protected Tower(Position position, int baseDamage, double baseRange, double cooldown, int buildcost)
+    {
+        Position = position;
+        this.baseDamage = baseDamage;
+        this.baseRange = baseRange;
+        this.cooldown = cooldown;
+        Buildcost = buildcost;
+
+        Level = 1;
+        timeSinceLastShot = cooldown;
+    }
+
+    public int Damage
+    {
+        get { return (int)(baseDamage * (1 + 0.5 * (Level - 1))); }
+    }
+
+    public double Range
+    {
+        get { return baseRange + 0.25 * (Level - 1); }
+    }
+
+    public virtual bool CanTarget(Enemy enemy)
+    {
+        return true;
+    }
+
+    public void Update(double dt, IReadOnlyList<Enemy> enemies)
+    {
+        timeSinceLastShot += dt;
+        if (timeSinceLastShot < cooldown)
+        {
+            return;
+        }
+        Enemy? target = ChooseTarget(enemies);
+        if (target != null)
+        {
+            Attack(target);
+            timeSinceLastShot = 0;
+        }
+    }
+
+    private Enemy? ChooseTarget(IReadOnlyList<Enemy> enemies)
+    {
+        foreach (Enemy enemy in enemies)
+        {
+            if (!enemy.IsDead && !enemy.ReachedEnd && CanTarget(enemy) && DistanceTo(enemy) <= Range)
+            {
+                return enemy;
+            }
+        }
+        return null;
+    }
+
+    private double DistanceTo(Enemy enemy)
+    {
+        double dx = enemy.X - Position.X;
+        double dy = enemy.Y - Position.Y;
+        return Math.Sqrt(dx * dx + dy * dy);
+    }
+    protected abstract void Attack(Enemy target);
+}
