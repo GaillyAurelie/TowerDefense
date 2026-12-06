@@ -13,6 +13,8 @@ public abstract class Enemy : IUpdatable, IDamageable
     public int Reward { get; }
     public int Damage { get; }
     public bool ReachedEnd { get; private set; }
+    private double slowFactor = 1.0;
+    private double slowTimeLeft = 0;
 
     public bool IsDead
     {
@@ -22,6 +24,17 @@ public abstract class Enemy : IUpdatable, IDamageable
     public virtual bool IsFlying
     {
         get { return false; }
+    }
+
+    public double CurrentSpeed
+    {
+        get { return Speed * slowFactor; }
+    }
+
+    public void ApplySlow(double factor, double duration)
+    {
+        slowFactor = factor;
+        slowTimeLeft = duration;
     }
 
     protected Enemy(IReadOnlyList<Position> path, int health, double speed, int reward, int damage)
@@ -54,7 +67,17 @@ public abstract class Enemy : IUpdatable, IDamageable
     {
         if (IsDead || ReachedEnd) { return; }
 
-        double remaining = Speed * dt;
+        double remaining = CurrentSpeed * dt;
+
+        if (slowTimeLeft > 0)
+        {
+            slowTimeLeft = slowTimeLeft - dt;
+            if (slowTimeLeft <= 0)
+            {
+                slowFactor = 1.0;
+            }
+        }
+
         while (remaining > 0 && !ReachedEnd)
         {
             Position target = path[nextWaypoint];

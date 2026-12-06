@@ -86,4 +86,38 @@ public class TowerTests
 
         Assert.Equal(290, alive.Health);
     }
+
+    [Fact]
+    public void Cannon_CannotTargetFlyingEnemy()
+    {
+        CannonTower tower = new CannonTower(new Position(1, 0));
+        Dragon dragon = new Dragon(PathNearTower());
+
+        tower.Update(0.1, new List<Enemy> { dragon });
+
+        Assert.Equal(150, dragon.Health);
+    }
+
+    [Fact]
+    public void Cannon_HitsGroundEnemy()
+    {
+        CannonTower tower = new CannonTower(new Position(1, 0));
+        Ogre ogre = new Ogre(PathNearTower());
+
+        tower.Update(0.1, new List<Enemy> { ogre });
+
+        Assert.Equal(260, ogre.Health);
+    }
+
+    [Fact]
+    public void IceTower_DamagesAndSlowEnemy()
+    {
+        IceTower tower = new IceTower(new Position(1, 0));
+        Ogre ogre = new Ogre(PathNearTower());
+
+        tower.Update(0.1, new List<Enemy> { ogre });
+
+        Assert.Equal(295, ogre.Health);
+        Assert.Equal(0.4, ogre.CurrentSpeed, 3);
+    }
 }

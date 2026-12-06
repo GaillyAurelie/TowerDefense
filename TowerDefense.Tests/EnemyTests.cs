@@ -150,4 +150,23 @@ public class EnemyTests
         Assert.Equal(0.8, enemies[1].X, 3);
         Assert.Equal(1.5, enemies[2].X, 3);
     }
+
+    [Fact]
+    public void ApplySlow_ReducesMovement()
+    {
+        TestEnemy e = new TestEnemy(StraightPath());
+        e.ApplySlow(0.5, 5.0);
+        e.Update(1.0);
+        Assert.Equal(1.0, e.X, 3);
+    }
+
+    [Fact]
+    public void Slow_WearOff()
+    {
+        TestEnemy e = new TestEnemy(StraightPath());
+        e.ApplySlow(0.5, 1.0);
+        e.Update(1.0);
+        e.Update(0.5);
+        Assert.Equal(2.0, e.X, 3);
+    }
 }
