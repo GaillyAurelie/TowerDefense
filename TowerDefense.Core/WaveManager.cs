@@ -5,6 +5,7 @@ public class WaveManager
     private readonly Game game;
     private readonly List<Wave> waves;
     private int currentIndex = -1;
+    private readonly EnemyFactory factory;
 
     public int WaveNumber
     {
@@ -16,10 +17,11 @@ public class WaveManager
         get { return waves.Count; }
     }
 
-    public WaveManager(Game game, List<Wave> waves)
+    public WaveManager(Game game, List<Wave> waves, EnemyFactory factory)
     {
         this.game = game;
         this.waves = new List<Wave>(waves);
+        this.factory = factory;
     }
 
     public bool IsWaveInProgress
@@ -68,11 +70,11 @@ public class WaveManager
             return;
         }
 
-        EnemyType? type = waves[currentIndex].Update(dt);
+        string? type = waves[currentIndex].Update(dt);
 
         if (type != null)
         {
-            Enemy enemy = EnemyFactory.Create(type.Value, game.Map.Waypoints);
+            Enemy enemy = factory.Create(type, game.Map.Waypoints);
             game.SpawnEnemy(enemy);
         }
     }

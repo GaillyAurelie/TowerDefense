@@ -1,15 +1,34 @@
 namespace TowerDefense.Core;
 
-public static class EnemyFactory
+public class EnemyFactory
 {
-    public static Enemy Create(EnemyType type, IReadOnlyList<Position> path)
+    private readonly Dictionary<string, Func<IReadOnlyList<Position>, Enemy>> creators = new(StringComparer.OrdinalIgnoreCase);
+
+    public void Register(string id, Func<IReadOnlyList<Position>, Enemy> creator)
     {
-        switch (type)
+        creators[id] = creator;
+    }
+
+    public bool IsRegistered(string id)
+    {
+        return creators.ContainsKey(id);
+    }
+
+    public Enemy Create(string id, IReadOnlyList<Position> path)
+    {
+        if (!creators.TryGetValue(id, out var creator))
         {
-            case EnemyType.Archer: return new Archer(path);
-            case EnemyType.Ogre: return new Ogre(path);
-            case EnemyType.Dragon: return new Dragon(path);
-            default: throw new ArgumentException("Type d'ennemi inconnu : " + type);
+            throw new ArgumentException("Type d'ennemi inconnu : " + id);
         }
+        return creator(path);
+    }
+
+    public static EnemyFactory CreateDefault()
+    {
+        var factory = new EnemyFactory();
+        factory.Register("archer", path => new Archer(path));
+        factory.Register("ogre", path => new Ogre(path));
+        factory.Register("dragon", path => new Dragon(path));
+        return factory;
     }
 }

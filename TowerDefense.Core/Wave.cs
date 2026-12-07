@@ -2,7 +2,7 @@ namespace TowerDefense.Core;
 
 public class Wave
 {
-    private readonly Queue<EnemyType> remaining;
+    private readonly Queue<string> remaining;
     private readonly double spawnInterval;
     private double timer;
 
@@ -11,14 +11,14 @@ public class Wave
         get { return remaining.Count == 0; }
     }
 
-    public Wave(List<EnemyType> enemies, double spawnInterval)
+    public Wave(List<string> enemies, double spawnInterval)
     {
-        remaining = new Queue<EnemyType>(enemies);
+        remaining = new Queue<string>(enemies);
         this.spawnInterval = spawnInterval;
         timer = spawnInterval;
     }
 
-    public EnemyType? Update(double dt)
+    public string? Update(double dt)
     {
         if (IsFinished)
         {

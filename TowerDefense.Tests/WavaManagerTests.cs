@@ -27,16 +27,21 @@ public class WaveManagerTests
     {
         return new List<Wave>
         {
-            new Wave(new List<EnemyType> {EnemyType.Archer, EnemyType.Archer}, 1.0),
-            new Wave(new List<EnemyType> { EnemyType.Ogre}, 1.0)
+            new Wave(new List<string> { "archer", "archer" }, 1.0),
+            new Wave(new List<string> { "ogre" }, 1.0)
         };
+    }
+
+    private static WaveManager CreateManager(Game game, List<Wave> waves)
+    {
+        return new WaveManager(game, waves, EnemyFactory.CreateDefault());
     }
 
     [Fact]
     public void Update_BeforeFirstWave_SpawnsNothing()
     {
         Game game = new Game(CreateMap(), 100, 10);
-        WaveManager manager = new WaveManager(game, TwoSmallWaves());
+        WaveManager manager = CreateManager(game, TwoSmallWaves());
         manager.Update(5.0);
         Assert.Empty(game.Enemies);
     }
@@ -45,7 +50,7 @@ public class WaveManagerTests
     public void Update_AfterStartingWave_SpawnsEnemies()
     {
         Game game = new Game(CreateMap(), 100, 10);
-        WaveManager manager = new WaveManager(game, TwoSmallWaves());
+        WaveManager manager = CreateManager(game, TwoSmallWaves());
         manager.StartNextWave();
         manager.Update(0.1);
         Assert.Single(game.Enemies);
@@ -56,7 +61,7 @@ public class WaveManagerTests
     public void StartNextWave_WhileWaveInProgress_Fails()
     {
         Game game = new Game(CreateMap(), 100, 10);
-        WaveManager manager = new WaveManager(game, TwoSmallWaves());
+        WaveManager manager = CreateManager(game, TwoSmallWaves());
         Assert.True(manager.StartNextWave());
         Assert.False(manager.StartNextWave());
     }
@@ -65,7 +70,7 @@ public class WaveManagerTests
     public void StartNextWave_AfterWaveIsCleared_Succeds()
     {
         Game game = new Game(CreateMap(), 100, 10);
-        WaveManager manager = new WaveManager(game, TwoSmallWaves());
+        WaveManager manager = CreateManager(game, TwoSmallWaves());
         manager.StartNextWave();
         manager.Update(0.1);
         manager.Update(1.0);
@@ -81,9 +86,9 @@ public class WaveManagerTests
         Game game = new Game(CreateMap(), 100, 10);
         var waves = new List<Wave>
         {
-            new Wave(new List<EnemyType> {EnemyType.Archer }, 1.0)
+            new Wave(new List<string> { "archer" }, 1.0)
         };
-        WaveManager manager = new WaveManager(game, waves);
+        WaveManager manager = CreateManager(game, waves);
         Assert.False(manager.AllWavesCompleted);
         manager.StartNextWave();
         manager.Update(0.1);
