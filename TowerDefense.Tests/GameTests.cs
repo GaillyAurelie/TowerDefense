@@ -98,4 +98,53 @@ public class GameMapTests
         Assert.Equal(0, game.Lives);
         Assert.True(game.IsGameOver);
     }
+
+    [Fact]
+    public void TryUpgradeTower_PaysAndLevelUp()
+    {
+        Game game = new Game(CreateMap(), 200, 10);
+        ArrowTower tower = new ArrowTower(new Position(2, 0));
+        game.TryPlaceTower(tower);
+
+        bool upgraded = game.TryUpgradeTower(tower);
+
+        Assert.True(upgraded);
+        Assert.Equal(2, tower.Level);
+        Assert.Equal(100, game.Gold);
+    }
+
+    [Fact]
+    public void TryUpgradeTower_WithoutEnoughGold_Fails()
+    {
+        Game game = new Game(CreateMap(), 60, 10);
+        ArrowTower tower = new ArrowTower(new Position(2, 0));
+        game.TryPlaceTower(tower);
+
+        Assert.False(game.TryUpgradeTower(tower));
+        Assert.Equal(1, tower.Level);
+        Assert.Equal(10, game.Gold);
+    }
+
+    [Fact]
+    public void TryUpgradeTower_AtMaxLevel_Fails()
+    {
+        Game game = new Game(CreateMap(), 1000, 10);
+        ArrowTower tower = new ArrowTower(new Position(2, 0));
+        game.TryPlaceTower(tower);
+
+        game.TryUpgradeTower(tower);
+        game.TryUpgradeTower(tower);
+        int goldBefore = game.Gold;
+
+        Assert.False(game.TryUpgradeTower(tower));
+        Assert.Equal(goldBefore, game.Gold);
+    }
+
+    [Fact]
+    public void TryUpgradeTower_OnTowerNotInGame_Fails()
+    {
+        Game game = new Game(CreateMap(), 1000, 10);
+        ArrowTower stranger = new ArrowTower(new Position(2, 0));
+        Assert.False(game.TryUpgradeTower(stranger));
+    }
 }

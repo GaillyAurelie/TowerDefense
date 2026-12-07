@@ -120,4 +120,35 @@ public class TowerTests
         Assert.Equal(295, ogre.Health);
         Assert.Equal(0.4, ogre.CurrentSpeed, 3);
     }
+
+    [Fact]
+    public void Upgrade_IncreasesDamageAndRange()
+    {
+        ArrowTower tower = new ArrowTower(new Position(1, 0));
+        tower.Upgrade();
+        Assert.Equal(2, tower.Level);
+        Assert.Equal(15, tower.Damage);
+        Assert.Equal(3.25, tower.Range, 3);
+    }
+
+    [Fact]
+    public void Upgrade_StopsAtMaxLevel()
+    {
+        ArrowTower tower = new ArrowTower(new Position(1, 0));
+        tower.Upgrade();
+        tower.Upgrade();
+        tower.Upgrade();
+        Assert.Equal(Tower.MaxLevel, tower.Level);
+        Assert.True(tower.IsMaxLevel);
+    }
+
+    [Fact]
+    public void UpgradedTower_DealsMoreDamage()
+    {
+        ArrowTower tower = new ArrowTower(new Position(1, 0));
+        Ogre ogre = new Ogre(PathNearTower());
+        tower.Upgrade();
+        tower.Update(0.1, new List<Enemy> { ogre });
+        Assert.Equal(285, ogre.Health);
+    }
 }

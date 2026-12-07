@@ -74,6 +74,28 @@ public class Game : IUpdatable
         return true;
     }
 
+    public bool TryUpgradeTower(Tower tower)
+    {
+        if (!towers.Contains(tower))
+        {
+            return false;
+        }
+
+        if (tower.IsMaxLevel)
+        {
+            return false;
+        }
+
+        if (Gold < tower.UpgradeCost)
+        {
+            return false;
+        }
+
+        Gold = Gold - tower.UpgradeCost;
+        tower.Upgrade();
+        return true;
+    }
+
     public void Update(double dt)
     {
         if (IsGameOver)

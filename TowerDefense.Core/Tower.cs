@@ -7,6 +7,8 @@ public abstract class Tower
     private readonly double cooldown;
     private double timeSinceLastShot;
 
+    public const int MaxLevel = 3;
+
     public Position Position { get; }
     public int Level { get; private set; }
     public int Buildcost { get; }
@@ -36,6 +38,24 @@ public abstract class Tower
     public virtual bool CanTarget(Enemy enemy)
     {
         return true;
+    }
+
+    public bool IsMaxLevel
+    {
+        get { return Level >= MaxLevel; }
+    }
+
+    public int UpgradeCost
+    {
+        get { return Buildcost * Level; }
+    }
+    public void Upgrade()
+    {
+        if (IsMaxLevel)
+        {
+            return;
+        }
+        Level = Level + 1;
     }
 
     public void Update(double dt, IReadOnlyList<Enemy> enemies)
