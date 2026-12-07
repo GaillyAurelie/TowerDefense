@@ -15,6 +15,8 @@ public abstract class Enemy : IUpdatable, IDamageable
     public bool ReachedEnd { get; private set; }
     private double slowFactor = 1.0;
     private double slowTimeLeft = 0;
+    private double distanceTravelled;
+    public double DistanceTravelled => distanceTravelled;
 
     public bool IsDead
     {
@@ -33,8 +35,8 @@ public abstract class Enemy : IUpdatable, IDamageable
 
     public void ApplySlow(double factor, double duration)
     {
-        slowFactor = factor;
-        slowTimeLeft = duration;
+        slowFactor = Math.Min(slowFactor, factor);
+        slowTimeLeft = Math.Max(slowTimeLeft, duration);
     }
 
     protected Enemy(IReadOnlyList<Position> path, int health, double speed, int reward, int damage)
@@ -91,6 +93,7 @@ public abstract class Enemy : IUpdatable, IDamageable
                 X = target.X;
                 Y = target.Y;
                 remaining = remaining - dist;
+                distanceTravelled = distanceTravelled + dist;
                 nextWaypoint++;
                 if (nextWaypoint == path.Count)
                 {
@@ -101,6 +104,7 @@ public abstract class Enemy : IUpdatable, IDamageable
             {
                 X = X + dx / dist * remaining;
                 Y = Y + dy / dist * remaining;
+                distanceTravelled = distanceTravelled + remaining;
                 remaining = 0;
             }
 

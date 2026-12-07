@@ -12,6 +12,7 @@ public abstract class Tower
     public Position Position { get; }
     public int Level { get; private set; }
     public int Buildcost { get; }
+    public ITargetingStrategy Targeting { get; set; } = new ClosestTargeting();
 
     protected Tower(Position position, int baseDamage, double baseRange, double cooldown, int buildcost)
     {
@@ -75,14 +76,8 @@ public abstract class Tower
 
     private Enemy? ChooseTarget(IReadOnlyList<Enemy> enemies)
     {
-        foreach (Enemy enemy in enemies)
-        {
-            if (!enemy.IsDead && !enemy.ReachedEnd && CanTarget(enemy) && DistanceTo(enemy) <= Range)
-            {
-                return enemy;
-            }
-        }
-        return null;
+        IEnumerable<Enemy> candidates = enemies.Where(e => !e.IsDead && !e.ReachedEnd && CanTarget(e) && DistanceTo(e) <= Range);
+        return Targeting.Choose(Position, candidates);
     }
 
     private double DistanceTo(Enemy enemy)
