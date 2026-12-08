@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 
 namespace TowerDefense.Core;
 
@@ -9,11 +8,11 @@ public class Game : IUpdatable
 
     public GameMap Map { get; }
     public int Gold { get; private set; }
-    public int Lives { get; private set; }
+    public int baseHealth { get; private set; }
 
     public bool IsGameOver
     {
-        get { return Lives <= 0; }
+        get { return baseHealth <= 0; }
     }
 
     public IReadOnlyList<Enemy> Enemies
@@ -30,7 +29,7 @@ public class Game : IUpdatable
     {
         Map = map;
         Gold = startingGold;
-        Lives = startingLives;
+        baseHealth = startingLives;
         enemies = new List<Enemy>();
         towers = new List<Tower>();
     }
@@ -136,7 +135,7 @@ public class Game : IUpdatable
 
                 else if (e.ReachedEnd)
                 {
-                    Lives = Math.Max(0, Lives - e.Damage);
+                    baseHealth = Math.Max(0, baseHealth - e.Damage);
                     enemies.RemoveAt(i);
                 }
             }

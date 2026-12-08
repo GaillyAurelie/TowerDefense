@@ -95,7 +95,7 @@ public class GameMapTests
 
         game.Update(1000.0);
 
-        Assert.Equal(0, game.Lives);
+        Assert.Equal(0, game.baseHealth);
         Assert.True(game.IsGameOver);
     }
 
