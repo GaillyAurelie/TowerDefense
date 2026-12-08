@@ -8,6 +8,7 @@ public abstract class Tower
     private double timeSinceLastShot;
 
     public const int MaxLevel = 3;
+    public const double SellRatio = 0.5;
 
     public Position Position { get; }
     public int Level { get; private set; }
@@ -50,6 +51,11 @@ public abstract class Tower
     {
         get { return Buildcost * Level; }
     }
+
+    public int SellValue
+    {
+        get { return (int)(TotalInvested * SellRatio); }
+    }
     public void Upgrade()
     {
         if (IsMaxLevel)
@@ -57,6 +63,19 @@ public abstract class Tower
             return;
         }
         Level = Level + 1;
+    }
+
+    public int TotalInvested
+    {
+        get
+        {
+            int total = Buildcost;
+            for (int level = 1; level < Level; level++)
+            {
+                total = total + Buildcost * level;
+            }
+            return total;
+        }
     }
 
     public void Update(double dt, IReadOnlyList<Enemy> enemies)

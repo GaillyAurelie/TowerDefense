@@ -52,6 +52,16 @@ public class Game : IUpdatable
         return false;
     }
 
+    public bool SellTower(Tower tower)
+    {
+        if (!towers.Remove(tower))
+        {
+            return false;
+        }
+        Gold = Gold + tower.SellValue;
+        return true;
+    }
+
     public bool TryPlaceTower(Tower tower)
     {
         if (!Map.CanBuildAt(tower.Position.X, tower.Position.Y))

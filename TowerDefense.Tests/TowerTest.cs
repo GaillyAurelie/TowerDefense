@@ -151,4 +151,23 @@ public class TowerTests
         tower.Update(0.1, new List<Enemy> { ogre });
         Assert.Equal(285, ogre.Health);
     }
+
+    private sealed class SellTestTower : Tower
+    {
+        public SellTestTower() : base(new Position(0, 0), 1, 10, 1.0, 50) { }
+        protected override void Attack(Enemy target) { }
+    }
+
+    [Fact]
+    public void SellValue_EstLaMoitieDeCeQuiAEteInvesti()
+    {
+        var tower = new SellTestTower();
+        Assert.Equal(25, tower.SellValue);   // niveau 1 : 50 investis
+
+        tower.Upgrade();
+        Assert.Equal(50, tower.SellValue);   // niveau 2 : 100 investis
+
+        tower.Upgrade();
+        Assert.Equal(100, tower.SellValue);  // niveau 3 : 200 investis
+    }
 }
