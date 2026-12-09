@@ -1,9 +1,16 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        xmlns:vm="using:TowerDefense.App.ViewModels"
         x:Class="TowerDefense.App.MainWindow"
-        Title="TowerDefense.App">
-    Welcome to Avalonia!
+        x:DataType="vm:GameViewModel"
+        Title="TowerDefense"
+        Width="800" Height="600">
+
+    <StackPanel Margin="10">
+     <TextBlock Text="{Binding Gold}" />
+     <TextBlock Text="{Binding BaseHealth}" />
+     <TextBlock Text="{Binding WaveText}" />
+     <TextBlock Text="{Binding State}" />
+     <Button Content="Vague suivante" Click="OnStartWaveClick" />
+    </StackPanel>
 </Window>

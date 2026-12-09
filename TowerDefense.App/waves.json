@@ -1,0 +1,30 @@
+{
+  "waves": [
+    { "interval": 1.5, "enemies": [
+        { "type": "archer", "count": 5 } ] },
+
+    { "interval": 1.3, "enemies": [
+        { "type": "archer", "count": 8 } ] },
+
+    { "interval": 1.2, "enemies": [
+        { "type": "archer", "count": 6 },
+        { "type": "ogre",   "count": 2 } ] },
+
+    { "interval": 1.0, "enemies": [
+        { "type": "archer", "count": 8 },
+        { "type": "dragon", "count": 3 } ] },
+
+    { "interval": 0.9, "enemies": [
+        { "type": "ogre",   "count": 5 },
+        { "type": "archer", "count": 6 } ] },
+
+    { "interval": 0.8, "enemies": [
+        { "type": "dragon", "count": 5 },
+        { "type": "ogre",   "count": 4 } ] },
+
+    { "interval": 0.7, "enemies": [
+        { "type": "archer", "count": 10 },
+        { "type": "ogre",   "count": 6 },
+        { "type": "dragon", "count": 6 } ] }
+  ]
+}
