@@ -6,11 +6,14 @@
         Title="TowerDefense"
         Width="800" Height="600">
 
-    <StackPanel Margin="10">
-     <TextBlock Text="{Binding Gold}" />
-     <TextBlock Text="{Binding BaseHealth}" />
-     <TextBlock Text="{Binding WaveText}" />
-     <TextBlock Text="{Binding State}" />
-     <Button Content="Vague suivante" Click="OnStartWaveClick" />
-    </StackPanel>
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Width="180" Margin="10">
+            <TextBlock Text="{Binding Gold, StringFormat='Or : {0}'}" />
+            <TextBlock Text="{Binding BaseHealth, StringFormat='Base : {0}'}" />
+            <TextBlock Text="{Binding WaveText}" />
+            <TextBlock Text="{Binding State}" />
+            <Button Content="Vague suivante" Click="OnStartWaveClick" Margin="0,10,0,0" />
+        </StackPanel>
+        <Canvas x:Name="GameCanvas" Background="Dimgray" />
+    </DockPanel>
 </Window>
