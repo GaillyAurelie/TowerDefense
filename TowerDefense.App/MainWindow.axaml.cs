@@ -3,6 +3,7 @@ using Avalonia.Threading;
 using Avalonia.Interactivity;
 using Avalonia.Controls.Shapes;
 using Avalonia.Media;
+using Avalonia.Input;
 using TowerDefense.App.ViewModels;
 using TowerDefense.Core;
 using System;
@@ -109,8 +110,8 @@ public partial class MainWindow : Window
         {
             IBrush color = tower switch
             {
-                ArrowTower => Brushes.BurlyWood,
-                CannonTower => Brushes.ForestGreen,
+                ArrowTower => Brushes.Brown,
+                CannonTower => Brushes.MidnightBlue,
                 IceTower => Brushes.Cyan,
                 _ => Brushes.HotPink
             };
@@ -130,6 +131,21 @@ public partial class MainWindow : Window
             AddShape(new Ellipse(), (enemy.X + 0.5) * TileSize - 10, (enemy.Y + 0.5) * TileSize - 10, 10, 10, color);
         }
 
+        if (vm.SelectedTile != null)
+        {
+            var highlight = new Rectangle
+            {
+                Width = TileSize - 2,
+                Height = TileSize - 2,
+                Stroke = Brushes.Yellow,
+                StrokeThickness = 3,
+                Fill = Brushes.Transparent
+            };
+            Canvas.SetLeft(highlight, vm.SelectedTile.X * TileSize);
+            Canvas.SetTop(highlight, vm.SelectedTile.Y * TileSize);
+            GameCanvas.Children.Add(highlight);
+        }
+
     }
 
     private void AddShape(Avalonia.Controls.Shapes.Shape shape, double x, double y, double w, double h, IBrush color)
@@ -140,5 +156,51 @@ public partial class MainWindow : Window
         Canvas.SetLeft(shape, x);
         Canvas.SetTop(shape, y);
         GameCanvas.Children.Add(shape);
+    }
+
+
+    private void OnCanvasPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (DataContext is not GameViewModel vm) return;
+
+        var point = e.GetPosition(GameCanvas);
+        int x = (int)(point.X / TileSize);
+        int y = (int)(point.Y / TileSize);
+
+        GameMap map = vm.Session.Game.Map;
+
+        if (x >= 0 && x < map.Width && y >= 0 && y < map.Height
+            && map.CanBuildAt(x, y))
+        {
+            vm.SelectedTile = new Position(x, y);
+        }
+        else
+        {
+            vm.SelectedTile = null;
+        }
+    }
+
+    private void OnBuildArrowTowerClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is GameViewModel vm && vm.SelectedTile != null)
+        {
+            vm.TryBuildTower(new ArrowTower(vm.SelectedTile));
+        }
+    }
+
+    private void OnBuildCannonTowerClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is GameViewModel vm && vm.SelectedTile != null)
+        {
+            vm.TryBuildTower(new CannonTower(vm.SelectedTile));
+        }
+    }
+
+    private void OnBuildIceTowerClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is GameViewModel vm && vm.SelectedTile != null)
+        {
+            vm.TryBuildTower(new IceTower(vm.SelectedTile));
+        }
     }
 }

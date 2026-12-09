@@ -6,6 +6,7 @@ namespace TowerDefense.App.ViewModels;
 public class GameViewModel : ViewModelBase
 {
     private readonly GameSession session;
+    private Position? selectedTile;
 
     public GameViewModel(GameSession session)
     {
@@ -36,6 +37,15 @@ public class GameViewModel : ViewModelBase
     {
         get { return session.State; }
     }
+    public Position? SelectedTile
+    {
+        get { return selectedTile; }
+        set
+        {
+            selectedTile = value;
+            OnPropertyChanged(nameof(SelectedTile));
+        }
+    }
 
     public void Tick(double dt)
     {
@@ -53,5 +63,21 @@ public class GameViewModel : ViewModelBase
     {
         session.Waves.StartNextWave();
         OnPropertyChanged(nameof(WaveText));
+    }
+
+    public bool TryBuildTower(Tower tower)
+    {
+        if (selectedTile == null)
+            return false;
+
+        bool success = session.Game.TryPlaceTower(tower);
+
+        if (success)
+        {
+            OnPropertyChanged(nameof(Gold));
+            SelectedTile = null;
+        }
+
+        return success;
     }
 }
