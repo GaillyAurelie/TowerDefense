@@ -16,7 +16,7 @@ public class TargetingStrategyTests
 
     private sealed class TestTower : Tower
     {
-        public Enemy? LastTarget { get; private set; }
+        public Enemy? Lasttarget { get; private set; }
 
         public TestTower(Position position)
             : base(position, baseDamage: 1, baseRange: 10, cooldown: 1.0, buildcost: 50)
@@ -25,7 +25,7 @@ public class TargetingStrategyTests
 
         protected override void Attack(Enemy target)
         {
-            LastTarget = target;
+            Lasttarget = target;
         }
     }
 
