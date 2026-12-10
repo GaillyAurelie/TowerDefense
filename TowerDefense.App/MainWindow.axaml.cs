@@ -118,6 +118,27 @@ public partial class MainWindow : Window
             AddShape(new Ellipse(), tower.Position.X * TileSize + 5, tower.Position.Y * TileSize + 5,
             TileSize - 10, TileSize - 10, color);
 
+            var levelBadge = new Border
+            {
+                Width = TileSize,
+                Height = TileSize,
+                IsHitTestVisible = false,
+                Child = new TextBlock
+                {
+                    Text = tower.Level.ToString(),
+                    Foreground = Brushes.Black,
+                    FontSize = 18,
+                    FontWeight = FontWeight.Bold,
+                    HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+                    VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+                }
+            };
+
+            Canvas.SetLeft(levelBadge, tower.Position.X * TileSize);
+            Canvas.SetTop(levelBadge, tower.Position.Y * TileSize);
+            GameCanvas.Children.Add(levelBadge);
+
+
             if (tower.IsFiring && tower.LastTarget != null)
             {
                 var line = new Line
