@@ -108,4 +108,21 @@ public class GameViewModel : ViewModelBase
 
         return success;
     }
+
+    public bool TrySellSelectedTower()
+    {
+        Tower? tower = SelectedTower;
+        if (tower == null)
+            return false;
+
+        bool success = session.Game.SellTower(tower);
+
+        if (success)
+        {
+            OnPropertyChanged(nameof(Gold));
+            OnPropertyChanged(nameof(SelectedTower));
+        }
+
+        return success;
+    }
 }

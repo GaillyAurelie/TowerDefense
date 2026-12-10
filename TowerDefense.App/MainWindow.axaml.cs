@@ -251,4 +251,12 @@ public partial class MainWindow : Window
             vm.TryUpgradeSelectedTower();
         }
     }
+
+    private void OnSellTowerClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is GameViewModel vm && vm.SelectedTile != null)
+        {
+            vm.TrySellSelectedTower();
+        }
+    }
 }
