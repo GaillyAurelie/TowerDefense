@@ -26,7 +26,6 @@ public class ScoreBoard
     public static int ComputeScore(Game game, int WaveNumber)
     {
         return game.Gold + 50 * game.baseHealth + 100 * WaveNumber;
-        throw new NotImplementedException();
     }
 
     public bool Add(int score)

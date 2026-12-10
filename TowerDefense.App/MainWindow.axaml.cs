@@ -58,7 +58,10 @@ public partial class MainWindow : Window
         var manager = new WaveManager(game, waves, factory);
         var session = new GameSession(game, manager);
 
-        return new GameViewModel(session);
+        string scoresPath = System.IO.Path.Combine(AppContext.BaseDirectory, "scores.json");
+        var scoreBoard = new ScoreBoard(new JsonScoreStorage(scoresPath));
+
+        return new GameViewModel(session, scoreBoard);
     }
 
     private void OnTick(object? sender, EventArgs e)

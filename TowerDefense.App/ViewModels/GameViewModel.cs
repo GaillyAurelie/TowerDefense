@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using TowerDefense.Core;
 
 namespace TowerDefense.App.ViewModels;
@@ -7,11 +8,25 @@ namespace TowerDefense.App.ViewModels;
 public class GameViewModel : ViewModelBase
 {
     private readonly GameSession session;
+    private readonly ScoreBoard scoreBoard;
     private Position? selectedTile;
+    private bool scoreRecorded;
 
-    public GameViewModel(GameSession session)
+    public bool IsGameOver { get; private set; }
+    public bool IsInTopScores { get; private set; }
+    public bool IsNotInTopScores => IsGameOver && !IsInTopScores;
+    public string EndGameTitle { get; private set; } = string.Empty;
+
+    public IReadOnlyList<ScoreEntry> TopScores => scoreBoard.Entries;
+    public int FinalScore { get; private set; }
+    public int FinalWave { get; private set; }
+    public int FinalBaseHealth { get; private set; }
+    public int FinalGold { get; private set; }
+
+    public GameViewModel(GameSession session, ScoreBoard scoreBoard)
     {
         this.session = session;
+        this.scoreBoard = scoreBoard;
     }
 
     public GameSession Session
@@ -45,6 +60,8 @@ public class GameViewModel : ViewModelBase
         {
             selectedTile = value;
             OnPropertyChanged(nameof(SelectedTile));
+            OnPropertyChanged(nameof(SelectedTower));
+            OnPropertyChanged(nameof(SelectedTowerStrategy));
         }
     }
 
@@ -55,20 +72,45 @@ public class GameViewModel : ViewModelBase
 
     public void Tick(double dt)
     {
-        dt = Math.Min(dt, 0.1);
+        if (IsGameOver)
+        {
+            return;
+        }
 
+        dt = Math.Min(dt, 0.1);
         session.Update(dt);
 
         OnPropertyChanged(nameof(Gold));
         OnPropertyChanged(nameof(BaseHealth));
         OnPropertyChanged(nameof(WaveText));
         OnPropertyChanged(nameof(State));
-    }
 
-    public void StartNextWave()
-    {
-        session.Waves.StartNextWave();
-        OnPropertyChanged(nameof(WaveText));
+        bool isVictory = session.Waves.AllWavesCompleted && BaseHealth > 0;
+        bool isDefeat = BaseHealth <= 0;
+
+        if ((isVictory || isDefeat) && !scoreRecorded)
+        {
+            scoreRecorded = true;
+            IsGameOver = true;
+            EndGameTitle = isVictory ? "Victoire !" : "Défaite...";
+
+            FinalWave = session.Waves.WaveNumber;
+            FinalBaseHealth = Math.Max(0, BaseHealth);
+            FinalGold = Gold;
+
+            FinalScore = ScoreBoard.ComputeScore(session.Game, FinalWave);
+            IsInTopScores = scoreBoard.Add(FinalScore);
+
+            OnPropertyChanged(nameof(IsGameOver));
+            OnPropertyChanged(nameof(IsInTopScores));
+            OnPropertyChanged(nameof(IsNotInTopScores));
+            OnPropertyChanged(nameof(EndGameTitle));
+            OnPropertyChanged(nameof(TopScores));
+            OnPropertyChanged(nameof(FinalScore));
+            OnPropertyChanged(nameof(FinalWave));
+            OnPropertyChanged(nameof(FinalBaseHealth));
+            OnPropertyChanged(nameof(FinalGold));
+        }
     }
 
     public bool TryBuildTower(Tower tower)
@@ -126,6 +168,7 @@ public class GameViewModel : ViewModelBase
         {
             OnPropertyChanged(nameof(Gold));
             OnPropertyChanged(nameof(SelectedTower));
+            OnPropertyChanged(nameof(SelectedTowerStrategy));
         }
 
         return success;

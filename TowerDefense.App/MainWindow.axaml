@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:TowerDefense.App.ViewModels"
+        xmlns:core="using:TowerDefense.Core"
         x:Class="TowerDefense.App.MainWindow"
         x:DataType="vm:GameViewModel"
         Title="TowerDefense"
@@ -17,10 +18,82 @@
             <Button Content="Tour De Glace" Click="OnBuildIceTowerClick" Margin="0,5,0,0" />
             <Button Content="Améliorer Tour" Click="OnLevelUpTowerClick" Margin="0,20,0,0" />
             <Button Content="Vendre Tour" Click="OnSellTowerClick" Margin="0,5,0,0" />
-            <Button Content="Stratégie : + proche" Click="OnClosestStrategyClick" Margin="0,20,0,0" />
+            <TextBlock Text="{Binding SelectedTowerStrategy}" Margin="0,15,0,0" TextWrapping="Wrap" />
+            <Button Content="Stratégie : + proche" Click="OnClosestStrategyClick" Margin="0,5,0,0" />
             <Button Content="Stratégie : + faible" Click="OnWeakestStrategyClick" Margin="0,5,0,0" />
             <Button Content="Stratégie : + avancé" Click="OnMostAdvancedStrategyClick" Margin="0,5,0,0" />
         </StackPanel>
-        <Canvas x:Name="GameCanvas" Background="Black" PointerPressed="OnCanvasPointerPressed" />
+
+        <Grid>
+            <Canvas x:Name="GameCanvas" Background="Black" PointerPressed="OnCanvasPointerPressed" />
+
+            <!-- Écran de fin de partie affiché par-dessus la carte -->
+            <Border IsVisible="{Binding IsGameOver}"
+                    Background="#88000000">
+                <Border Background="#E61A1A1A"
+                        BorderBrush="Gold"
+                        BorderThickness="2"
+                        CornerRadius="8"
+                        Padding="20"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        MinWidth="360">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="{Binding EndGameTitle}"
+                                   FontSize="24"
+                                   FontWeight="Bold"
+                                   Foreground="Gold"
+                                   HorizontalAlignment="Center" />
+
+                        <TextBlock Text="{Binding FinalScore, StringFormat='Score de la partie : {0} pts'}"
+                                   FontSize="16"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center" />
+
+                        <TextBlock Text="Meilleurs scores (Top 5) :"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="White"
+                                   Margin="0,8,0,0" />
+
+                        <ItemsControl ItemsSource="{Binding TopScores}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="core:ScoreEntry">
+                                    <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,2">
+                                        <TextBlock Text="{Binding Score, StringFormat='{}{0} pts'}"
+                                                   FontWeight="Bold"
+                                                   Foreground="Gold" />
+                                        <TextBlock Text="{Binding Date, StringFormat='({0:dd/MM/yyyy HH:mm})'}"
+                                                   Foreground="LightGray" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Affiché si la partie EST dans le Top 5 -->
+                        <TextBlock IsVisible="{Binding IsInTopScores}"
+                                   Text="Félicitations ! Votre score entre dans le Top 5."
+                                   Foreground="LimeGreen"
+                                   FontWeight="Bold"
+                                   Margin="0,8,0,0" />
+
+                        <!-- Affiché si la partie N'EST PAS dans le Top 5 -->
+                        <StackPanel IsVisible="{Binding IsNotInTopScores}"
+                                    Margin="0,8,0,0"
+                                    Spacing="4">
+                            <TextBlock Text="Votre score n'entre pas dans le Top 5 :"
+                                       Foreground="OrangeRed"
+                                       FontWeight="Bold" />
+                            <TextBlock Text="{Binding FinalWave, StringFormat='• Vague atteinte : {0}'}"
+                                       Foreground="White" />
+                            <TextBlock Text="{Binding FinalBaseHealth, StringFormat='• Points de la base restants : {0}'}"
+                                       Foreground="White" />
+                            <TextBlock Text="{Binding FinalGold, StringFormat='• Or restant : {0}'}"
+                                       Foreground="White" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Border>
+        </Grid>
     </DockPanel>
 </Window>
