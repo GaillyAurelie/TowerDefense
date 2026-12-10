@@ -13,6 +13,7 @@ public abstract class Enemy : IUpdatable, IDamageable
     public int Reward { get; }
     public int Damage { get; }
     public bool ReachedEnd { get; private set; }
+    public int MaxHealth { get; }
     private double slowFactor = 1.0;
     private double slowTimeLeft = 0;
     private double distanceTravelled;
@@ -43,6 +44,7 @@ public abstract class Enemy : IUpdatable, IDamageable
     {
         this.path = path;
         Health = health;
+        MaxHealth = health;
         Speed = speed;
         Reward = reward;
         Damage = damage;

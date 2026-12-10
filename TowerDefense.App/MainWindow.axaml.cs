@@ -117,6 +117,19 @@ public partial class MainWindow : Window
             };
             AddShape(new Ellipse(), tower.Position.X * TileSize + 5, tower.Position.Y * TileSize + 5,
             TileSize - 10, TileSize - 10, color);
+
+            if (tower.IsFiring && tower.LastTarget != null)
+            {
+                var line = new Line
+                {
+                    StartPoint = new Avalonia.Point((tower.Position.X + 0.5) * TileSize, (tower.Position.Y + 0.5) * TileSize),
+                    EndPoint = new Avalonia.Point((tower.LastTarget.X + 0.5) * TileSize, (tower.LastTarget.Y + 0.5) * TileSize),
+                    Stroke = color,
+                    StrokeThickness = 3
+                };
+                GameCanvas.Children.Add(line);
+
+            }
         }
 
         foreach (Enemy enemy in vm.Session.Game.Enemies)
@@ -129,6 +142,12 @@ public partial class MainWindow : Window
                 _ => Brushes.Blue
             };
             AddShape(new Ellipse(), (enemy.X + 0.5) * TileSize - 10, (enemy.Y + 0.5) * TileSize - 10, 10, 10, color);
+
+            double ratio = (double)enemy.Health / enemy.MaxHealth;
+            double barX = (enemy.X + 0.5) * TileSize - 15;
+            double barY = (enemy.Y + 0.5) * TileSize - 18;
+            AddShape(new Rectangle(), barX, barY, 30, 4, Brushes.DarkRed);
+            AddShape(new Rectangle(), barX, barY, 30 * ratio, 4, Brushes.LimeGreen);
         }
 
         if (vm.SelectedTile != null)

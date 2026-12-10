@@ -14,6 +14,8 @@ public abstract class Tower
     public int Level { get; private set; }
     public int Buildcost { get; }
     public ITargetingStrategy Targeting { get; set; } = new ClosestTargeting();
+    public Enemy? LastTarget { get; private set; }
+    public bool IsFiring => LastTarget != null && timeSinceLastShot < 0.15;
 
     protected Tower(Position position, int baseDamage, double baseRange, double cooldown, int buildcost)
     {
@@ -88,6 +90,7 @@ public abstract class Tower
         Enemy? target = ChooseTarget(enemies);
         if (target != null)
         {
+            LastTarget = target;
             Attack(target);
             timeSinceLastShot = 0;
         }
