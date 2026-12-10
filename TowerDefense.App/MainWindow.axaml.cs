@@ -32,7 +32,7 @@ public partial class MainWindow : Window
         timer.Start();
     }
 
-    private static GameViewModel CreateViewModel()
+    private static GameSession CreateSession()
     {
         string[] layout =
         {
@@ -46,7 +46,7 @@ public partial class MainWindow : Window
 
         var waypoints = new List<Position>
         {
-             new Position(0, 1), new Position(8, 1), new Position(8, 3), new Position(1, 3), new Position(1, 5)
+            new Position(0, 1), new Position(8, 1), new Position(8, 3), new Position(1, 3), new Position(1, 5)
         };
 
         var map = new GameMap(layout, waypoints);
@@ -56,12 +56,15 @@ public partial class MainWindow : Window
 
         var game = new Game(map, 100, 20);
         var manager = new WaveManager(game, waves, factory);
-        var session = new GameSession(game, manager);
+        return new GameSession(game, manager);
+    }
 
+    private static GameViewModel CreateViewModel()
+    {
         string scoresPath = System.IO.Path.Combine(AppContext.BaseDirectory, "scores.json");
         var scoreBoard = new ScoreBoard(new JsonScoreStorage(scoresPath));
 
-        return new GameViewModel(session, scoreBoard);
+        return new GameViewModel(CreateSession, scoreBoard);
     }
 
     private void OnTick(object? sender, EventArgs e)
@@ -276,6 +279,22 @@ public partial class MainWindow : Window
         if (DataContext is GameViewModel vm && vm.SelectedTile != null)
         {
             vm.SetSelectedTowerStrategy(new MostAdvancedTargeting());
+        }
+    }
+
+    private void OnStartGameClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is GameViewModel vm)
+        {
+            vm.StartGame();
+        }
+    }
+
+    private void OnRestartGameClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is GameViewModel vm)
+        {
+            vm.RestartGame();
         }
     }
 }

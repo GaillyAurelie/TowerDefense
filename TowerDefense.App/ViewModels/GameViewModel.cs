@@ -7,11 +7,14 @@ namespace TowerDefense.App.ViewModels;
 
 public class GameViewModel : ViewModelBase
 {
-    private readonly GameSession session;
+    private readonly Func<GameSession> sessionFactory;
+    private GameSession session;
     private readonly ScoreBoard scoreBoard;
     private Position? selectedTile;
     private bool scoreRecorded;
 
+    public bool IsGameStarted { get; private set; }
+    public bool IsStartMenuVisible => !IsGameStarted;
     public bool IsGameOver { get; private set; }
     public bool IsInTopScores { get; private set; }
     public bool IsNotInTopScores => IsGameOver && !IsInTopScores;
@@ -23,9 +26,10 @@ public class GameViewModel : ViewModelBase
     public int FinalBaseHealth { get; private set; }
     public int FinalGold { get; private set; }
 
-    public GameViewModel(GameSession session, ScoreBoard scoreBoard)
+    public GameViewModel(Func<GameSession> sessionFactory, ScoreBoard scoreBoard)
     {
-        this.session = session;
+        this.sessionFactory = sessionFactory;
+        this.session = sessionFactory();
         this.scoreBoard = scoreBoard;
     }
 
@@ -72,7 +76,7 @@ public class GameViewModel : ViewModelBase
 
     public void Tick(double dt)
     {
-        if (IsGameOver)
+        if (!IsGameStarted || IsGameOver)
         {
             return;
         }
@@ -111,6 +115,37 @@ public class GameViewModel : ViewModelBase
             OnPropertyChanged(nameof(FinalBaseHealth));
             OnPropertyChanged(nameof(FinalGold));
         }
+    }
+
+    public void StartGame()
+    {
+        IsGameStarted = true;
+        OnPropertyChanged(nameof(IsGameStarted));
+        OnPropertyChanged(nameof(IsStartMenuVisible));
+    }
+
+    public void RestartGame()
+    {
+        session = sessionFactory();
+        selectedTile = null;
+        scoreRecorded = false;
+        IsGameOver = false;
+        IsInTopScores = false;
+        IsGameStarted = true;
+
+        OnPropertyChanged(nameof(Session));
+        OnPropertyChanged(nameof(Gold));
+        OnPropertyChanged(nameof(BaseHealth));
+        OnPropertyChanged(nameof(WaveText));
+        OnPropertyChanged(nameof(State));
+        OnPropertyChanged(nameof(SelectedTile));
+        OnPropertyChanged(nameof(SelectedTower));
+        OnPropertyChanged(nameof(SelectedTowerStrategy));
+        OnPropertyChanged(nameof(IsGameOver));
+        OnPropertyChanged(nameof(IsInTopScores));
+        OnPropertyChanged(nameof(IsNotInTopScores));
+        OnPropertyChanged(nameof(IsGameStarted));
+        OnPropertyChanged(nameof(IsStartMenuVisible));
     }
 
     public bool TryBuildTower(Tower tower)

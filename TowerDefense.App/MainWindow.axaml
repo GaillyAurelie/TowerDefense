@@ -27,7 +27,31 @@
         <Grid>
             <Canvas x:Name="GameCanvas" Background="Black" PointerPressed="OnCanvasPointerPressed" />
 
-            <!-- Écran de fin de partie affiché par-dessus la carte -->
+            <Border IsVisible="{Binding IsStartMenuVisible}"
+                    Background="#99000000">
+                <Border Background="#E61A1A1A"
+                        BorderBrush="Gold"
+                        BorderThickness="2"
+                        CornerRadius="8"
+                        Padding="30"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                    <StackPanel Spacing="15" HorizontalAlignment="Center">
+                        <TextBlock Text="Tower Defense"
+                                   FontSize="28"
+                                   FontWeight="Bold"
+                                   Foreground="Gold"
+                                   HorizontalAlignment="Center" />
+                        <Button Content="Commencer la partie"
+                                Click="OnStartGameClick"
+                                FontSize="16"
+                                FontWeight="Bold"
+                                Padding="20,10"
+                                HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+            </Border>
+
             <Border IsVisible="{Binding IsGameOver}"
                     Background="#88000000">
                 <Border Background="#E61A1A1A"
@@ -70,14 +94,12 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                        <!-- Affiché si la partie EST dans le Top 5 -->
                         <TextBlock IsVisible="{Binding IsInTopScores}"
                                    Text="Félicitations ! Votre score entre dans le Top 5."
                                    Foreground="LimeGreen"
                                    FontWeight="Bold"
                                    Margin="0,8,0,0" />
 
-                        <!-- Affiché si la partie N'EST PAS dans le Top 5 -->
                         <StackPanel IsVisible="{Binding IsNotInTopScores}"
                                     Margin="0,8,0,0"
                                     Spacing="4">
@@ -91,6 +113,14 @@
                             <TextBlock Text="{Binding FinalGold, StringFormat='• Or restant : {0}'}"
                                        Foreground="White" />
                         </StackPanel>
+
+                        <Button Content="Rejouer"
+                                Click="OnRestartGameClick"
+                                FontSize="16"
+                                FontWeight="Bold"
+                                Padding="20,10"
+                                Margin="0,12,0,0"
+                                HorizontalAlignment="Center" />
                     </StackPanel>
                 </Border>
             </Border>
