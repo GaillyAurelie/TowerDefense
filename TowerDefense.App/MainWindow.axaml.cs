@@ -74,14 +74,6 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnStartWaveClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is GameViewModel vm)
-        {
-            vm.StartNextWave();
-        }
-    }
-
     private void Render(GameViewModel vm)
     {
         GameCanvas.Children.Clear();

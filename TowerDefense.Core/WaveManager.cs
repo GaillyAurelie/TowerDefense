@@ -6,6 +6,8 @@ public class WaveManager
     private readonly List<Wave> waves;
     private int currentIndex = -1;
     private readonly EnemyFactory factory;
+    private readonly double delayBetweenWaves = 5.0;
+    private double timeUntilNextWave = 3.0;
 
     public int WaveNumber
     {
@@ -65,8 +67,19 @@ public class WaveManager
 
     public void Update(double dt)
     {
-        if (currentIndex < 0)
+        if (!IsWaveInProgress)
         {
+            if (AllWavesCompleted)
+            {
+                return;
+            }
+
+            timeUntilNextWave -= dt;
+            if (timeUntilNextWave <= 0)
+            {
+                StartNextWave();
+                timeUntilNextWave = delayBetweenWaves;
+            }
             return;
         }
 
