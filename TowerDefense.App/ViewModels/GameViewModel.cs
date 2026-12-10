@@ -48,6 +48,11 @@ public class GameViewModel : ViewModelBase
         }
     }
 
+    public string SelectedTowerStrategy
+    {
+        get { return SelectedTower != null ? $"Cible : {SelectedTower.Targeting.Name}" : "Aucune tour sélectionnée"; }
+    }
+
     public void Tick(double dt)
     {
         dt = Math.Min(dt, 0.1);
@@ -124,5 +129,16 @@ public class GameViewModel : ViewModelBase
         }
 
         return success;
+    }
+
+    public void SetSelectedTowerStrategy(ITargetingStrategy strategy)
+    {
+        Tower? tower = SelectedTower;
+        if (tower == null)
+        {
+            return;
+        }
+        tower.Targeting = strategy;
+        OnPropertyChanged(nameof(SelectedTowerStrategy));
     }
 }

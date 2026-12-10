@@ -251,4 +251,28 @@ public partial class MainWindow : Window
             vm.TrySellSelectedTower();
         }
     }
+
+    private void OnClosestStrategyClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is GameViewModel vm && vm.SelectedTile != null)
+        {
+            vm.SetSelectedTowerStrategy(new ClosestTargeting());
+        }
+    }
+
+    private void OnWeakestStrategyClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is GameViewModel vm && vm.SelectedTile != null)
+        {
+            vm.SetSelectedTowerStrategy(new WeakestTargeting());
+        }
+    }
+
+    private void OnMostAdvancedStrategyClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is GameViewModel vm && vm.SelectedTile != null)
+        {
+            vm.SetSelectedTowerStrategy(new MostAdvancedTargeting());
+        }
+    }
 }

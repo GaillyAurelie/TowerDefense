@@ -17,6 +17,9 @@
             <Button Content="Tour De Glace" Click="OnBuildIceTowerClick" Margin="0,5,0,0" />
             <Button Content="Améliorer Tour" Click="OnLevelUpTowerClick" Margin="0,20,0,0" />
             <Button Content="Vendre Tour" Click="OnSellTowerClick" Margin="0,5,0,0" />
+            <Button Content="Stratégie : + proche" Click="OnClosestStrategyClick" Margin="0,20,0,0" />
+            <Button Content="Stratégie : + faible" Click="OnWeakestStrategyClick" Margin="0,5,0,0" />
+            <Button Content="Stratégie : + avancé" Click="OnMostAdvancedStrategyClick" Margin="0,5,0,0" />
         </StackPanel>
         <Canvas x:Name="GameCanvas" Background="Black" PointerPressed="OnCanvasPointerPressed" />
     </DockPanel>
