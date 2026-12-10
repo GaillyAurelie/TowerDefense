@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using TowerDefense.Core;
 
 namespace TowerDefense.App.ViewModels;
@@ -76,6 +77,33 @@ public class GameViewModel : ViewModelBase
         {
             OnPropertyChanged(nameof(Gold));
             SelectedTile = null;
+        }
+
+        return success;
+    }
+
+    public Tower? SelectedTower
+    {
+        get
+        {
+            if (selectedTile == null) return null;
+            return session.Game.Towers.FirstOrDefault(t =>
+                t.Position.X == selectedTile.X && t.Position.Y == selectedTile.Y);
+        }
+    }
+
+    public bool TryUpgradeSelectedTower()
+    {
+        Tower? tower = SelectedTower;
+        if (tower == null)
+            return false;
+
+        bool success = session.Game.TryUpgradeTower(tower);
+
+        if (success)
+        {
+            OnPropertyChanged(nameof(Gold));
+            OnPropertyChanged(nameof(SelectedTower));
         }
 
         return success;

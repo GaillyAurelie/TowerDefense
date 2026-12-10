@@ -222,4 +222,12 @@ public partial class MainWindow : Window
             vm.TryBuildTower(new IceTower(vm.SelectedTile));
         }
     }
+
+    private void OnLevelUpTowerClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is GameViewModel vm && vm.SelectedTile != null)
+        {
+            vm.TryUpgradeSelectedTower();
+        }
+    }
 }
