@@ -7,13 +7,14 @@ namespace TowerDefense.App.ViewModels;
 
 public class GameViewModel : ViewModelBase
 {
-    private readonly Func<GameSession> sessionFactory;
+    private readonly Func<bool, GameSession> sessionFactory;
     private GameSession session;
     private readonly ScoreBoard scoreBoard;
     private Position? selectedTile;
     private bool scoreRecorded;
     private string playername = string.Empty;
     private bool hasSaveScore;
+    private bool isEndlessMode;
 
     public bool IsGameStarted { get; private set; }
     public bool IsStartMenuVisible => !IsGameStarted;
@@ -29,10 +30,20 @@ public class GameViewModel : ViewModelBase
     public int FinalBaseHealth { get; private set; }
     public int FinalGold { get; private set; }
 
-    public GameViewModel(Func<GameSession> sessionFactory, ScoreBoard scoreBoard)
+    public bool IsEndlessMode
+    {
+        get { return isEndlessMode; }
+        set
+        {
+            isEndlessMode = value;
+            OnPropertyChanged(nameof(IsEndlessMode));
+        }
+    }
+
+    public GameViewModel(Func<bool, GameSession> sessionFactory, ScoreBoard scoreBoard)
     {
         this.sessionFactory = sessionFactory;
-        this.session = sessionFactory();
+        this.session = sessionFactory(false);
         this.scoreBoard = scoreBoard;
     }
 
@@ -53,7 +64,14 @@ public class GameViewModel : ViewModelBase
 
     public string WaveText
     {
-        get { return "Vague " + session.Waves.WaveNumber + " / " + session.Waves.TotalWaves; }
+        get
+        {
+            if (session.Waves.IsEndLess)
+            {
+                return $"Vague {session.Waves.WaveNumber} (∞)";
+            }
+            return "Vague " + session.Waves.WaveNumber + " / " + session.Waves.TotalWaves;
+        }
     }
 
     public GameState State
@@ -147,14 +165,21 @@ public class GameViewModel : ViewModelBase
 
     public void StartGame()
     {
+        session = sessionFactory(isEndlessMode);
         IsGameStarted = true;
+
+        OnPropertyChanged(nameof(Session));
+        OnPropertyChanged(nameof(Gold));
+        OnPropertyChanged(nameof(BaseHealth));
+        OnPropertyChanged(nameof(WaveText));
+        OnPropertyChanged(nameof(State));
         OnPropertyChanged(nameof(IsGameStarted));
         OnPropertyChanged(nameof(IsStartMenuVisible));
     }
 
     public void RestartGame()
     {
-        session = sessionFactory();
+        session = sessionFactory(isEndlessMode);
         selectedTile = null;
         scoreRecorded = false;
         IsGameOver = false;

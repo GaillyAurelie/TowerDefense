@@ -32,7 +32,7 @@ public partial class MainWindow : Window
         timer.Start();
     }
 
-    private static GameSession CreateSession()
+    private static GameSession CreateSession(bool isEndless)
     {
         string[] layout =
         {
@@ -55,7 +55,7 @@ public partial class MainWindow : Window
         List<Wave> waves = new WaveLoader(factory).LoadFromFile(wavesPath);
 
         var game = new Game(map, 100, 20);
-        var manager = new WaveManager(game, waves, factory);
+        var manager = new WaveManager(game, waves, factory, isEndless);
         return new GameSession(game, manager);
     }
 
