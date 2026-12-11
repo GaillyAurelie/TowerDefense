@@ -297,4 +297,12 @@ public partial class MainWindow : Window
             vm.RestartGame();
         }
     }
+
+    private void OnSaveScoreClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is GameViewModel vm)
+        {
+            vm.SaveHighScore();
+        }
+    }
 }

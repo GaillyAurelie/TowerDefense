@@ -12,6 +12,8 @@ public class GameViewModel : ViewModelBase
     private readonly ScoreBoard scoreBoard;
     private Position? selectedTile;
     private bool scoreRecorded;
+    private string playername = string.Empty;
+    private bool hasSaveScore;
 
     public bool IsGameStarted { get; private set; }
     public bool IsStartMenuVisible => !IsGameStarted;
@@ -19,6 +21,7 @@ public class GameViewModel : ViewModelBase
     public bool IsInTopScores { get; private set; }
     public bool IsNotInTopScores => IsGameOver && !IsInTopScores;
     public string EndGameTitle { get; private set; } = string.Empty;
+    public bool CanEnterName => IsInTopScores && !HasSaveScore;
 
     public IReadOnlyList<ScoreEntry> TopScores => scoreBoard.Entries;
     public int FinalScore { get; private set; }
@@ -74,6 +77,27 @@ public class GameViewModel : ViewModelBase
         get { return SelectedTower != null ? $"Cible : {SelectedTower.Targeting.Name}" : "Aucune tour sélectionnée"; }
     }
 
+    public string NamePlayer
+    {
+        get { return playername; }
+        set
+        {
+            playername = value;
+            OnPropertyChanged(nameof(NamePlayer));
+        }
+    }
+
+    public bool HasSaveScore
+    {
+        get { return hasSaveScore; }
+        private set
+        {
+            hasSaveScore = value;
+            OnPropertyChanged(nameof(HasSaveScore));
+            OnPropertyChanged(nameof(CanEnterName));
+        }
+    }
+
     public void Tick(double dt)
     {
         if (!IsGameStarted || IsGameOver)
@@ -103,11 +127,15 @@ public class GameViewModel : ViewModelBase
             FinalGold = Gold;
 
             FinalScore = ScoreBoard.ComputeScore(session.Game, FinalWave);
-            IsInTopScores = scoreBoard.Add(FinalScore);
+            IsInTopScores = scoreBoard.IsInTopScores(FinalScore);
+            HasSaveScore = false;
+            NamePlayer = string.Empty;
+
 
             OnPropertyChanged(nameof(IsGameOver));
             OnPropertyChanged(nameof(IsInTopScores));
             OnPropertyChanged(nameof(IsNotInTopScores));
+            OnPropertyChanged(nameof(CanEnterName));
             OnPropertyChanged(nameof(EndGameTitle));
             OnPropertyChanged(nameof(TopScores));
             OnPropertyChanged(nameof(FinalScore));
@@ -132,6 +160,8 @@ public class GameViewModel : ViewModelBase
         IsGameOver = false;
         IsInTopScores = false;
         IsGameStarted = true;
+        HasSaveScore = false;
+        NamePlayer = string.Empty;
 
         OnPropertyChanged(nameof(Session));
         OnPropertyChanged(nameof(Gold));
@@ -218,5 +248,17 @@ public class GameViewModel : ViewModelBase
         }
         tower.Targeting = strategy;
         OnPropertyChanged(nameof(SelectedTowerStrategy));
+    }
+
+    public void SaveHighScore()
+    {
+        if (!IsInTopScores || HasSaveScore)
+        {
+            return;
+        }
+
+        scoreBoard.Add(FinalScore, NamePlayer);
+        HasSaveScore = true;
+        OnPropertyChanged(nameof(TopScores));
     }
 }

@@ -28,9 +28,20 @@ public class ScoreBoard
         return game.Gold + 50 * game.baseHealth + 100 * WaveNumber;
     }
 
-    public bool Add(int score)
+    public bool IsInTopScores(int score)
     {
-        var entry = new ScoreEntry { Score = score, Date = DateTime.Now };
+        if (entries.Count < MaxEntries)
+        {
+            return true;
+        }
+        return score > entries[MaxEntries - 1].Score;
+    }
+
+    public bool Add(int score, string playername = "Joueur")
+    {
+        string cleanName = string.IsNullOrWhiteSpace(playername) ? "Joueur" : playername.Trim();
+
+        var entry = new ScoreEntry { NamePlayer = cleanName, Score = score, Date = DateTime.Now };
         entries.Add(entry);
         SortEntries();
 
