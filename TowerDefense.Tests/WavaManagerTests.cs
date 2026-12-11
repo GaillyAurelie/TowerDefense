@@ -34,7 +34,7 @@ public class WaveManagerTests
 
     private static WaveManager CreateManager(Game game, List<Wave> waves)
     {
-        return new WaveManager(game, waves, EnemyFactory.CreateDefault());
+        return new WaveManager(game, waves, EnemyFactory.CreateDefault(), false);
     }
 
     [Fact]

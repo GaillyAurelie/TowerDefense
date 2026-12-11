@@ -102,7 +102,7 @@ public class EnemyTests
     public void Archer_IsFastAndFragile()
     {
         Archer a = new Archer(StraightPath());
-        Assert.Equal(50, a.Health);
+        Assert.Equal(30, a.Health);
         Assert.Equal(3.0, a.Speed, 3);
         Assert.False(a.IsFlying);
     }

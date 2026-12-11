@@ -25,7 +25,7 @@ public class GameSessionTests
     private static GameSession CreateSession(List<Wave> waves, int baseHealth)
     {
         Game game = new Game(CreateMap(), 100, baseHealth);
-        WaveManager manager = new WaveManager(game, waves, EnemyFactory.CreateDefault());
+        WaveManager manager = new WaveManager(game, waves, EnemyFactory.CreateDefault(), false);
         return new GameSession(game, manager);
     }
     private static List<Wave> ArchersWave(int count)
