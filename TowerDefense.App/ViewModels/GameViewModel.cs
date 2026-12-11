@@ -13,6 +13,8 @@ public class GameViewModel : ViewModelBase
     private Position? selectedTile;
     private bool scoreRecorded;
     private string playername = string.Empty;
+    private string statusMessage = string.Empty;
+    private double statusMessageTimer;
     private bool hasSaveScore;
     private bool isEndlessMode;
 
@@ -23,6 +25,7 @@ public class GameViewModel : ViewModelBase
     public bool IsNotInTopScores => IsGameOver && !IsInTopScores;
     public string EndGameTitle { get; private set; } = string.Empty;
     public bool CanEnterName => IsInTopScores && !HasSaveScore;
+    public bool HasStatusMessage => !string.IsNullOrEmpty(statusMessage);
 
     public IReadOnlyList<ScoreEntry> TopScores => scoreBoard.Entries;
     public int FinalScore { get; private set; }
@@ -30,15 +33,6 @@ public class GameViewModel : ViewModelBase
     public int FinalBaseHealth { get; private set; }
     public int FinalGold { get; private set; }
 
-    public bool IsEndlessMode
-    {
-        get { return isEndlessMode; }
-        set
-        {
-            isEndlessMode = value;
-            OnPropertyChanged(nameof(IsEndlessMode));
-        }
-    }
 
     public GameViewModel(Func<bool, GameSession> sessionFactory, ScoreBoard scoreBoard)
     {
@@ -116,6 +110,27 @@ public class GameViewModel : ViewModelBase
         }
     }
 
+    public bool IsEndlessMode
+    {
+        get { return isEndlessMode; }
+        set
+        {
+            isEndlessMode = value;
+            OnPropertyChanged(nameof(IsEndlessMode));
+        }
+    }
+
+    public string StatusMessage
+    {
+        get { return statusMessage; }
+        private set
+        {
+            statusMessage = value;
+            OnPropertyChanged(nameof(StatusMessage));
+            OnPropertyChanged(nameof(HasStatusMessage));
+        }
+    }
+
     public void Tick(double dt)
     {
         if (!IsGameStarted || IsGameOver)
@@ -124,6 +139,16 @@ public class GameViewModel : ViewModelBase
         }
 
         dt = Math.Min(dt, 0.1);
+
+        if (statusMessageTimer > 0)
+        {
+            statusMessageTimer -= dt;
+            if (statusMessageTimer <= 0)
+            {
+                StatusMessage = string.Empty;
+            }
+        }
+
         session.Update(dt);
 
         OnPropertyChanged(nameof(Gold));
@@ -184,7 +209,7 @@ public class GameViewModel : ViewModelBase
         scoreRecorded = false;
         IsGameOver = false;
         IsInTopScores = false;
-        IsGameStarted = true;
+        IsGameStarted = false;
         HasSaveScore = false;
         NamePlayer = string.Empty;
 
@@ -212,8 +237,17 @@ public class GameViewModel : ViewModelBase
 
         if (success)
         {
+            StatusMessage = string.Empty;
             OnPropertyChanged(nameof(Gold));
             SelectedTile = null;
+        }
+        else if (SelectedTower != null)
+        {
+            ShowStatusMessage("Une tour est déjà sur cette case.");
+        }
+        else
+        {
+            ShowStatusMessage("Pas assez d'or.");
         }
 
         return success;
@@ -239,8 +273,13 @@ public class GameViewModel : ViewModelBase
 
         if (success)
         {
+            StatusMessage = string.Empty;
             OnPropertyChanged(nameof(Gold));
             OnPropertyChanged(nameof(SelectedTower));
+        }
+        else
+        {
+            ShowStatusMessage("Pas assez d'or.");
         }
 
         return success;
@@ -285,5 +324,11 @@ public class GameViewModel : ViewModelBase
         scoreBoard.Add(FinalScore, NamePlayer);
         HasSaveScore = true;
         OnPropertyChanged(nameof(TopScores));
+    }
+
+    public void ShowStatusMessage(string message, double duration = 3.0)
+    {
+        StatusMessage = message;
+        statusMessageTimer = duration;
     }
 }
