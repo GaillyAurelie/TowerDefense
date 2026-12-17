@@ -16,8 +16,8 @@ Jeu de **Tower Defense** développé en C# avec le framework graphique **Avaloni
 ### 1. Cloner le dépôt
 
 ```bash
-git clone <URL_DU_DEPOT>
-cd <NOM_DU_DOSSIER>
+git clone [https://github.com/GaillyAurelie/TowerDefense.git](https://github.com/GaillyAurelie/TowerDefense.git)
+cd TowerDefense
 ```
 
 ### 2. Exécuter l'application
@@ -51,10 +51,12 @@ dotnet test
 1. **Choisir le mode de jeu** : cochez ou décochez le **Mode Infini** avant de lancer la partie (le mode classique suit les vagues définies dans `waves.json`).
 2. **Construire une tour** : cliquez sur une case constructible (**grise**), puis sélectionnez le type de tour à placer :
    - **Tour d'Archer** (50 or) : rapide, cible tous les ennemis.
-   - **Tour de Canon** (100 or) : dégâts élevés, ne cible pas les ennemis volants (*Dragon*).
+   - **Tour de Canon** (100 or) : dégâts élevés, ne cible pas les ennemis volants (_Dragon_).
    - **Tour de Glace** (75 or) : ralentit les ennemis touchés.
-3. **Gérer une tour** : cliquez sur une tour déjà placée pour l'**améliorer** (jusqu'au niveau 3), la **vendre** ou changer sa **stratégie de ciblage** (*Le plus proche*, *Le plus faible*, *Le plus avancé*).
+3. **Gérer une tour** : cliquez sur une tour déjà placée pour l'**améliorer** (jusqu'au niveau 3), la **vendre** ou changer sa **stratégie de ciblage** (_Le plus proche_, _Le plus faible_, _Le plus avancé_).
 4. **Objectif** : empêchez les ennemis d'atteindre votre base. En fin de partie, si votre score entre dans le **Top 5**, vous pouvez enregistrer votre nom dans le classement.
-````[cite: 2, 3, 4, 11, 14, 19, 22, 29, 32]
+
+```[cite: 2, 3, 4, 11, 14, 19, 22, 29, 32]
 
 *(Pense simplement à remplacer `<URL_DU_DEPOT>` et `<NOM_DU_DOSSIER>` par les informations de ton dépôt Git, et à ajuster la version de .NET si tu utilises une version spécifique comme .NET 9.)*
+```
